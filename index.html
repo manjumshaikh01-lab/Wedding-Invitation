@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dawat-E-Nikah | Shaik Hussain Peer & Shaik Rahimunnisa</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{width:100%;height:100vh;overflow:hidden;background:#6b0000;}
+
+  #wrap{
+    width:100%;height:100vh;position:relative;overflow:hidden;
+    background:radial-gradient(ellipse at 50% 0%,#9b0000 0%,#6b0000 50%,#4a0000 100%);
+  }
+
+  canvas#stars{position:absolute;inset:0;z-index:0;pointer-events:none;}
+
+  .geo{position:absolute;pointer-events:none;z-index:1;opacity:.13;}
+
+  .slide{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    opacity:0;
+    transform:translateY(60px) scale(.96);
+    transition:opacity .85s cubic-bezier(.4,0,.2,1),transform .85s cubic-bezier(.4,0,.2,1);
+    z-index:10;padding:18px 12px;
+  }
+  .slide.active{opacity:1;transform:translateY(0) scale(1);}
+  .slide.exit{opacity:0;transform:translateY(-60px) scale(.96);transition:opacity .65s,transform .65s;}
+
+  .card{
+    background:linear-gradient(160deg,#fff 0%,#fff8f8 60%,#fff0f0 100%);
+    border-radius:2px;
+    padding:30px 32px 26px;
+    max-width:480px;width:100%;
+    position:relative;
+    box-shadow:0 0 0 2px #8b0000,0 0 0 6px rgba(255,255,255,.18),0 0 0 8px #8b0000,0 28px 70px rgba(0,0,0,.6);
+    text-align:center;
+    overflow:hidden;
+    transform-style:preserve-3d;
+  }
+
+  .card::before{
+    content:'';position:absolute;top:50%;left:50%;
+    width:320px;height:320px;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle,rgba(139,0,0,.04) 0%,transparent 70%);
+    pointer-events:none;z-index:0;
+  }
+  .card > *{position:relative;z-index:1;}
+
+  .co{position:absolute;width:52px;height:52px;pointer-events:none;}
+  .co-tl{top:-1px;left:-1px;}
+  .co-tr{top:-1px;right:-1px;transform:scaleX(-1);}
+  .co-bl{bottom:-1px;left:-1px;transform:scaleY(-1);}
+  .co-br{bottom:-1px;right:-1px;transform:scale(-1);}
+
+  .bismillah{font-family:'Playfair Display',serif;font-size:1.55em;color:#8b0000;letter-spacing:2px;margin-bottom:3px;}
+  .bismillah-en{font-family:'Cormorant Garamond',serif;font-size:.75em;color:#888;letter-spacing:3px;text-transform:uppercase;margin-bottom:14px;}
+
+  .divider{display:flex;align-items:center;gap:8px;margin:11px 0;}
+  .dl{flex:1;height:1px;background:linear-gradient(90deg,transparent,#8b0000,transparent);}
+  .dd{width:7px;height:7px;background:#8b0000;transform:rotate(45deg);flex-shrink:0;}
+  .ds{width:4px;height:4px;background:#c44;transform:rotate(45deg);flex-shrink:0;opacity:.5;}
+
+  .slide-label{font-family:'Cormorant Garamond',serif;font-size:.72em;letter-spacing:5px;text-transform:uppercase;color:#b33;margin-bottom:6px;}
+  .main-title{font-family:'Playfair Display',serif;font-size:2em;color:#8b0000;line-height:1.2;margin-bottom:4px;}
+  .script-name{font-family:'Playfair Display',serif;font-style:italic;font-size:1.9em;color:#1a1a1a;line-height:1.25;}
+  .amp{font-family:'Playfair Display',serif;font-size:2.8em;color:#8b0000;line-height:1;display:block;margin:2px 0;}
+  .sub-info{font-family:'Cormorant Garamond',serif;font-size:.82em;color:#666;line-height:1.6;margin:4px 0;}
+
+  .badge{
+    background:linear-gradient(135deg,#8b0000,#6b0000);
+    color:#fff;border-radius:2px;
+    padding:9px 18px;margin:7px 0;
+    font-family:'Cormorant Garamond',serif;
+    font-size:.92em;letter-spacing:.5px;
+    box-shadow:0 4px 14px rgba(139,0,0,.45);
+  }
+  .badge strong{display:block;font-size:.72em;letter-spacing:3px;text-transform:uppercase;opacity:.75;margin-bottom:2px;font-weight:500;}
+
+  .verse{font-family:'Cormorant Garamond',serif;font-style:italic;color:#666;font-size:.83em;line-height:1.7;margin:6px 0;}
+
+  .welcome-box{
+    background:linear-gradient(135deg,rgba(139,0,0,.06),rgba(139,0,0,.02));
+    border:1px solid rgba(139,0,0,.15);
+    border-radius:2px;padding:12px 16px;margin-top:10px;
+  }
+  .welcome-box p{font-family:'Cormorant Garamond',serif;font-size:.88em;color:#444;line-height:1.75;}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+  .mini-card{background:linear-gradient(135deg,rgba(139,0,0,.07),rgba(139,0,0,.02));border:1px solid rgba(139,0,0,.2);border-radius:2px;padding:11px 10px;}
+  .mini-title{font-family:'Playfair Display',serif;font-size:.9em;color:#8b0000;margin-bottom:5px;}
+  .mini-body{font-family:'Cormorant Garamond',serif;font-size:.78em;color:#444;line-height:1.55;}
+
+  .lantern-row{display:flex;justify-content:center;gap:22px;margin-bottom:8px;}
+
+  #dots{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:9px;z-index:20;}
+  .dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.5);cursor:pointer;transition:all .3s;}
+  .dot.on{background:#fff;transform:scale(1.35);}
+
+  .navbtn{
+    position:absolute;top:50%;transform:translateY(-50%);
+    z-index:20;background:rgba(255,255,255,.13);
+    border:1px solid rgba(255,255,255,.3);color:#fff;
+    width:42px;height:42px;border-radius:50%;cursor:pointer;
+    font-size:20px;display:flex;align-items:center;justify-content:center;
+    transition:all .3s;backdrop-filter:blur(6px);
+    font-family:serif;
+  }
+  .navbtn:hover{background:rgba(255,255,255,.28);transform:translateY(-50%) scale(1.1);}
+  #prev{left:12px;}#next{right:12px;}
+
+  #counter{position:absolute;top:14px;right:16px;z-index:20;font-family:'Cormorant Garamond',serif;font-size:.85em;color:rgba(255,255,255,.5);letter-spacing:2px;}
+
+  .petal{position:absolute;pointer-events:none;z-index:2;animation:rise linear infinite;opacity:0;}
+  @keyframes rise{
+    0%{transform:translateY(105vh) rotate(0deg);opacity:0}
+    10%{opacity:.55}90%{opacity:.3}
+    100%{transform:translateY(-80px) rotate(720deg);opacity:0}
+  }
+
+  .auto-bar{
+    position:absolute;bottom:34px;left:50%;transform:translateX(-50%);
+    width:130px;height:3px;background:rgba(255,255,255,.15);border-radius:2px;z-index:20;overflow:hidden;
+  }
+  .auto-bar-fill{height:100%;background:rgba(255,255,255,.6);border-radius:2px;width:0%;transition:width linear;}
+
+  /* responsive */
+  @media(max-width:500px){
+    .card{padding:22px 18px 20px;max-width:98vw;}
+    .script-name{font-size:1.5em;}
+    .amp{font-size:2.2em;}
+    .bismillah{font-size:1.2em;}
+    .navbtn{width:34px;height:34px;font-size:16px;}
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="stars"></canvas>
+
+  <!-- floating petals -->
+  <div class="petal" style="left:8%;animation-duration:9s;animation-delay:0s;font-size:14px;color:rgba(255,200,200,.7)">✦</div>
+  <div class="petal" style="left:22%;animation-duration:12s;animation-delay:2s;font-size:10px;color:rgba(255,200,200,.5)">✧</div>
+  <div class="petal" style="left:45%;animation-duration:8s;animation-delay:1s;font-size:12px;color:rgba(255,200,200,.6)">✦</div>
+  <div class="petal" style="left:67%;animation-duration:14s;animation-delay:3s;font-size:9px;color:rgba(255,200,200,.5)">✧</div>
+  <div class="petal" style="left:85%;animation-duration:10s;animation-delay:0.5s;font-size:13px;color:rgba(255,200,200,.6)">✦</div>
+  <div class="petal" style="left:35%;animation-duration:11s;animation-delay:4s;font-size:8px;color:rgba(255,200,200,.4)">✧</div>
+  <div class="petal" style="left:58%;animation-duration:13s;animation-delay:1.5s;font-size:11px;color:rgba(255,200,200,.5)">✦</div>
+
+  <!-- bg geometric ornaments -->
+  <svg class="geo" style="top:-60px;left:-60px;width:280px;height:280px" viewBox="0 0 200 200">
+    <polygon points="100,10 190,55 190,145 100,190 10,145 10,55" fill="none" stroke="#fff" stroke-width=".8"/>
+    <polygon points="100,30 170,65 170,135 100,170 30,135 30,65" fill="none" stroke="#fff" stroke-width=".5"/>
+    <polygon points="100,50 150,75 150,125 100,150 50,125 50,75" fill="none" stroke="#fff" stroke-width=".5"/>
+    <circle cx="100" cy="100" r="60" fill="none" stroke="#fff" stroke-width=".4"/>
+  </svg>
+  <svg class="geo" style="bottom:-60px;right:-60px;width:280px;height:280px;transform:rotate(30deg)" viewBox="0 0 200 200">
+    <polygon points="100,10 190,55 190,145 100,190 10,145 10,55" fill="none" stroke="#fff" stroke-width=".8"/>
+    <polygon points="100,30 170,65 170,135 100,170 30,135 30,65" fill="none" stroke="#fff" stroke-width=".5"/>
+    <circle cx="100" cy="100" r="60" fill="none" stroke="#fff" stroke-width=".4"/>
+  </svg>
+  <svg class="geo" style="top:40%;left:-40px;width:160px;height:160px;opacity:.08" viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="90" fill="none" stroke="#fff" stroke-width="1"/>
+    <circle cx="100" cy="100" r="70" fill="none" stroke="#fff" stroke-width=".7"/>
+    <polygon points="100,20 180,60 180,140 100,180 20,140 20,60" fill="none" stroke="#fff" stroke-width=".8"/>
+  </svg>
+
+  <!-- ══════════ SLIDE 0: Opening / Bismillah ══════════ -->
+  <div class="slide active" id="s0">
+    <div class="card" id="card0">
+      <svg class="co co-tl" viewBox="0 0 52 52"><path d="M0 0L52 0L52 6L6 6L6 52L0 52Z" fill="#8b0000"/><path d="M10 10L26 10L26 12L12 12L12 26L10 26Z" fill="#8b0000" opacity=".35"/><circle cx="18" cy="18" r="3" fill="none" stroke="#8b0000" stroke-width="1" opacity=".4"/></svg>
+      <svg class="co co-tr" viewBox="0 0 52 52"><path d="M0 0L52 0L52 52L46 52L46 6L0 6Z" fill="#8b0000"/><path d="M26 10L42 10L42 26L40 26L40 12L26 12Z" fill="#8b0000" opacity=".35"/><circle cx="34" cy="18" r="3" fill="none" stroke="#8b0000" stroke-width="1" opacity=".4"/></svg>
+      <svg class="co co-bl" viewBox="0 0 52 52"><path d="M0 52L52 52L52 46L6 46L6 0L0 0Z" fill="#8b0000"/></svg>
+      <svg class="co co-br" viewBox="0 0 52 52"><path d="M52 52L0 52L0 46L46 46L46 0L52 0Z" fill="#8b0000"/></svg>
+
+      <svg width="72" height="65" viewBox="0 0 72 65" style="display:block;margin:0 auto 10px">
+        <path d="M36 8 A24 24 0 1 1 14 48 A19 19 0 1 0 36 8Z" fill="#8b0000" opacity=".15"/>
+        <path d="M36 8 A24 24 0 1 1 14 48 A19 19 0 1 0 36 8Z" fill="none" stroke="#8b0000" stroke-width="1.5"/>
+        <polygon points="54,12 56,18 62,18 57,22 59,28 54,24 49,28 51,22 46,18 52,18" fill="#8b0000" opacity=".7"/>
+      </svg>
+
+      <div class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+      <div class="bismillah-en">In the name of Allah, the most gracious, the most merciful</div>
+
+      <div class="divider"><div class="dl"></div><div class="ds"></div><div class="dd"></div><div class="ds"></div><div class="dl"></div></div>
+
+      <div class="slide-label">Dawat · E · Nikah</div>
+      <div class="script-name">Shaik Hussain Peer</div>
+      <div class="amp">&amp;</div>
+      <div class="script-name">Shaik Rahimunnisa</div>
+
+      <div class="divider"><div class="dl"></div><div class="ds"></div><div class="dd"></div><div class="ds"></div><div class="dl"></div></div>
+
+      <div class="sub-info">Mrs. &amp; Mr. <strong style="color:#333">Shaik Ali Basha</strong><br>2nd Cross, SR Nagar, Hosapete – 583201</div>
+      <div class="sub-info" style="margin-top:6px;font-style:italic;color:#777">joyfully invite you &amp; your family<br>to celebrate this blessed union</div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 1: The Couple ══════════ -->
+  <div class="slide" id="s1">
+    <div class="card" id="card1">
+      <svg class="co co-tl" viewBox="0 0 52 52"><path d="M0 0L52 0L52 6L6 6L6 52L0 52Z" fill="#8b0000"/></svg>
+      <svg class="co co-tr" viewBox="0 0 52 52"><path d="M0 0L52 0L52 52L46 52L46 6L0 6Z" fill="#8b0000"/></svg>
+      <svg class="co co-bl" viewBox="0 0 52 52"><path d="M0 52L52 52L52 46L6 46L6 0L0 0Z" fill="#8b0000"/></svg>
+      <svg class="co co-br" viewBox="0 0 52 52"><path d="M52 52L0 52L0 46L46 46L46 0L52 0Z" fill="#8b0000"/></svg>
+
+      <div class="slide-label">The Blessed Couple</div>
+      <div class="divider"><div class="dl"></div><div class="dd"></div><div class="dl"></div></div>
+
+      <div class="main-title" style="font-size:1.5em;margin-bottom:6px">Shaik Hussain Peer</div>
+      <div class="sub-info">B.M.M. (Advertising)<br>Media Executive, Span Media Communications Ltd, Mumbai<br><em>Grand S/o. Late Shaik Peeran Sab</em></div>
+
+      <div class="divider" style="margin:10px 0"><div class="dl"></div><div style="width:7px;height:7px;background:goldenrod;transform:rotate(45deg);opacity:.7;flex-shrink:0"></div><div class="dl"></div></div>
+      <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:1.1em;color:#8b0000;margin:2px 0">Weds</div>
+      <div class="divider" style="margin:10px 0"><div class="dl"></div><div style="width:7px;height:7px;background:goldenrod;transform:rotate(45deg);opacity:.7;flex-shrink:0"></div><div class="dl"></div></div>
+
+      <div class="main-title" style="font-size:1.5em;margin-bottom:6px">Shaik Rahimunnisa</div>
+      <div class="sub-info">(B.A.) HR at JSW Steel, Vijayanagar Works, Toranagallu<br>D/o Mrs. &amp; Mr. Shaik N. Mahommed<br><em>House No. 43, Siruguppa Road, Basanakunta, Ballari</em></div>
+
+      <div class="divider" style="margin-top:12px"><div class="dl"></div><div class="dd"></div><div class="dl"></div></div>
+      <div class="verse">"And among His signs is that He created for you mates from among yourselves, that you may dwell in tranquility with them" — Quran 30:21</div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 2: Shukrana ══════════ -->
+  <div class="slide" id="s2">
+    <div class="card" id="card2">
+      <svg class="co co-tl" viewBox="0 0 52 52"><path d="M0 0L52 0L52 6L6 6L6 52L0 52Z" fill="#8b0000"/></svg>
+      <svg class="co co-tr" viewBox="0 0 52 52"><path d="M0 0L52 0L52 52L46 52L46 6L0 6Z" fill="#8b0000"/></svg>
+      <svg class="co co-bl" viewBox="0 0 52 52"><path d="M0 52L52 52L52 46L6 46L6 0L0 0Z" fill="#8b0000"/></svg>
+      <svg class="co co-br" viewBox="0 0 52 52"><path d="M52 52L0 52L0 46L46 46L46 0L52 0Z" fill="#8b0000"/></svg>
+
+      <div class="lantern-row">
+        <svg width="22" height="40" viewBox="0 0 22 40"><line x1="11" y1="0" x2="11" y2="7" stroke="#8b0000" stroke-width="1.2"/><rect x="4" y="7" width="14" height="20" rx="3" fill="none" stroke="#8b0000" stroke-width="1.2"/><line x1="4" y1="13" x2="18" y2="13" stroke="#8b0000" stroke-width=".7" opacity=".5"/><line x1="4" y1="19" x2="18" y2="19" stroke="#8b0000" stroke-width=".7" opacity=".5"/><path d="M7 27 Q11 35 15 27" fill="none" stroke="#8b0000" stroke-width="1.2"/></svg>
+        <svg width="26" height="46" viewBox="0 0 26 46"><line x1="13" y1="0" x2="13" y2="6" stroke="#8b0000" stroke-width="1.4"/><rect x="3" y="6" width="20" height="27" rx="3" fill="none" stroke="#8b0000" stroke-width="1.4"/><line x1="3" y1="13" x2="23" y2="13" stroke="#8b0000" stroke-width=".8" opacity=".5"/><line x1="3" y1="20" x2="23" y2="20" stroke="#8b0000" stroke-width=".8" opacity=".5"/><path d="M7 33 Q13 43 19 33" fill="none" stroke="#8b0000" stroke-width="1.4"/></svg>
+        <svg width="22" height="40" viewBox="0 0 22 40"><line x1="11" y1="0" x2="11" y2="7" stroke="#8b0000" stroke-width="1.2"/><rect x="4" y="7" width="14" height="20" rx="3" fill="none" stroke="#8b0000" stroke-width="1.2"/><line x1="4" y1="13" x2="18" y2="13" stroke="#8b0000" stroke-width=".7" opacity=".5"/><line x1="4" y1="19" x2="18" y2="19" stroke="#8b0000" stroke-width=".7" opacity=".5"/><path d="M7 27 Q11 35 15 27" fill="none" stroke="#8b0000" stroke-width="1.2"/></svg>
+      </div>
+
+      <div class="bismillah" style="font-size:1.05em;margin-bottom:2px">شُكْرَانَة</div>
+      <div class="slide-label">Inshaallah Shukrana</div>
+      <div class="main-title">Shukrana Ceremony</div>
+      <div class="divider"><div class="dl"></div><div class="dd"></div><div class="dl"></div></div>
+
+      <div class="badge"><strong>Day &amp; Date</strong>Sunday, 10th May 2026</div>
+      <div class="badge"><strong>Time</strong>9:00 AM</div>
+      <div class="badge"><strong>Venue</strong>KEB Function Hall, Moti Circle<br>Behind Buda Office, Cowl Bazar<br>Dist Ballari, Karnataka</div>
+
+      <div class="divider" style="margin-top:12px"><div class="dl"></div><div class="dd"></div><div class="dl"></div></div>
+      <div class="verse">"May Allah bless you and shower His blessings on you and Allah unite you both in Goodness… Ameen"</div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 3: Nikah ══════════ -->
+  <div class="slide" id="s3">
+    <div class="card" id="card3">
+      <svg class="co co-tl" viewBox="0 0 52 52"><path d="M0 0L52 0L52 6L6 6L6 52L0 52Z" fill="#8b0000"/></svg>
+      <svg class="co co-tr" viewBox="0 0 52 52"><path d="M0 0L52 0L52 52L46 52L46 6L0 6Z" fill="#8b0000"/></svg>
+      <svg class="co co-bl" viewBox="0 0 52 52"><path d="M0 52L52 52L52 46L6 46L6 0L0 0Z" fill="#8b0000"/></svg>
+      <svg class="co co-br" viewBox="0 0 52 52"><path d="M52 52L0 52L0 46L46 46L46 0L52 0Z" fill="#8b0000"/></svg>
+
+      <svg width="62" height="58" viewBox="0 0 62 58" style="display:block;margin:0 auto 8px">
+        <path d="M31 6 A22 22 0 1 1 12 41 A17 17 0 1 0 31 6Z" fill="#8b0000" opacity=".13"/>
+        <path d="M31 6 A22 22 0 1 1 12 41 A17 17 0 1 0 31 6Z" fill="none" stroke="#8b0000" stroke-width="1.5"/>
+        <polygon points="48,10 50,16 56,16 51,20 53,26 48,22 43,26 45,20 40,16 46,16" fill="#8b0000" opacity=".65"/>
+      </svg>
+
+      <div class="bismillah" style="font-size:1.1em;margin-bottom:2px">نِكَاح مُبَارَك</div>
+      <div class="slide-label">Dawat · E · Nikah</div>
+      <div class="main-title">Nikah Ceremony</div>
+      <div class="divider"><div class="dl"></div><div class="dd"></div><div class="dl"></div></div>
+
+      <div class="badge"><strong>Day &amp; Date</strong>Sunday, 10th May 2026</div>
+      <div class="badge"><strong>Time</strong>12:30 PM</div>
+      <div class="badge"><strong>Venue</strong>KEB Function Hall, Moti Circle<br>Behind Buda Office, Cowl Bazar<br>Dist Ballari, Karnataka</div>
+
+      <div class="divider" style="margin-top:10px"><div class="dl"></div><div class="dd"></div><div class="dl"></div></div>
+      <div class="verse">"And He created between you love and mercy. Indeed in that are signs for a people who give thought." — Quran 30:21</div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 4: Valima ══════════ -->
+  <div class="slide" id="s4">
+    <div class="card" id="card4">
+      <svg class="co co-tl" viewBox="0 0 52 52"><path d="M0 0L52 0L52 6L6 6L6 52L0 52Z" fill="#8b0000"/></svg>
+      <svg class="co co-tr" viewBox="0 0 52 52"><path d="M0 0L52 0L52 52L46 52L46 6L0 6Z" fill="#8b0000"/></svg>
+      <svg class="co co-bl" viewBox="0 0 52 52"><path d="M0 52L52 52L52 46L6 46L6 0L0 0Z" fill="#8b0000"/></svg>
+      <svg class="co co-br" viewBox="0 0 52 52"><path d="M52 52L0 52L0 46L46 46L46 0L52 0Z" fill="#8b0000"/></svg>
+
+      <svg width="60" height="50" viewBox="0 0 60 50" style="display:block;margin:0 auto 8px">
+        <path d="M10 40 Q10 15 30 10 Q50 15 50 40Z" fill="none" stroke="#8b0000" stroke-width="1.4"/>
+        <line x1="10" y1="40" x2="50" y2="40" stroke="#8b0000" stroke-width="1.4"/>
+        <path d="M20 40 Q20 25 30 20 Q40 25 40 40" fill="#8b0000" opacity=".1"/>
+        <circle cx="30" cy="7" r="3.5" fill="#8b0000" opacity=".7"/>
+        <circle cx="30" cy="7" r="6" fill="none" stroke="#8b0000" stroke-width=".8" opacity=".4"/>
+      </svg>
+
+      <div class="bismillah" style="font-size:1.1em;margin-bottom:2px">وَلِيمَة مُبَارَكَة</div>
+      <div class="slide-label">Dawat · E · Valima</div>
+      <div class="main-title">Valima Ceremony</div>
+      <div class="divider"><div class="dl"></div><div class="dd"></div><div class="dl"></div></div>
+
+      <div class="badge"><strong>Day &amp; Date</strong>Monday, 11th May 2026</div>
+      <div class="badge"><strong>Time</strong>Evening 7:30 PM</div>
+      <div class="badge"><strong>Venue</strong>VN Royal Garden Function Hall<br>Behind Meera Talkies, Hospet<br>Vijayanagar Dist, Karnataka – 583201</div>
+
+      <div class="divider" style="margin-top:10px"><div class="dl"></div><div class="dd"></div><div class="dl"></div></div>
+      <div class="sub-info" style="font-size:.82em">Hosted by <strong style="color:#333">Mrs. &amp; Mr. Shaik Ali Basha</strong><br>2nd Cross, SR Nagar, Hosapete – 583201</div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 5: Welcome & Summary ══════════ -->
+  <div class="slide" id="s5">
+    <div class="card" id="card5">
+      <svg class="co co-tl" viewBox="0 0 52 52"><path d="M0 0L52 0L52 6L6 6L6 52L0 52Z" fill="#8b0000"/></svg>
+      <svg class="co co-tr" viewBox="0 0 52 52"><path d="M0 0L52 0L52 52L46 52L46 6L0 6Z" fill="#8b0000"/></svg>
+      <svg class="co co-bl" viewBox="0 0 52 52"><path d="M0 52L52 52L52 46L6 46L6 0L0 0Z" fill="#8b0000"/></svg>
+      <svg class="co co-br" viewBox="0 0 52 52"><path d="M52 52L0 52L0 46L46 46L46 0L52 0Z" fill="#8b0000"/></svg>
+
+      <div class="bismillah" style="font-size:1em;margin-bottom:3px">أَهْلاً وَسَهْلاً</div>
+      <div class="bismillah-en">Ahlan Wa Sahlan · You Are Most Welcome</div>
+      <div class="divider"><div class="dl"></div><div class="dd"></div><div class="dl"></div></div>
+
+      <div class="main-title" style="font-size:1.35em">All Events</div>
+
+      <div class="two-col">
+        <div class="mini-card">
+          <div class="mini-title">✦ Shukrana</div>
+          <div class="mini-body">Sunday, 10 May 2026<br>9:00 AM<br>KEB Function Hall<br>Cowl Bazar, Ballari, KA</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-title">✦ Nikah</div>
+          <div class="mini-body">Sunday, 10 May 2026<br>12:30 PM<br>KEB Function Hall<br>Cowl Bazar, Ballari, KA</div>
+        </div>
+        <div class="mini-card" style="grid-column:1/-1">
+          <div class="mini-title">✦ Dawat-E-Valima</div>
+          <div class="mini-body">Monday, 11 May 2026 · 7:30 PM<br>VN Royal Garden Function Hall<br>Behind Meera Talkies, Hospet<br>Vijayanagar Dist, KA – 583201</div>
+        </div>
+      </div>
+
+      <div class="divider" style="margin-top:12px"><div class="dl"></div><div class="dd"></div><div class="dl"></div></div>
+
+      <div class="welcome-box">
+        <p>Your gracious presence would be our greatest blessing.<br>We warmly welcome you and your entire family.<br><br><strong style="color:#8b0000">— With Best Compliments —</strong><br>Shaik Brothers, Relatives &amp; Friends</p>
+      </div>
+
+      <div class="divider" style="margin-top:10px"><div class="dl"></div><div class="dd"></div><div class="dl"></div></div>
+      <div class="verse">جَزَاكَ اللَّهُ خَيْرًا · Jazakallah Khayran</div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <button class="navbtn" id="prev">&#8249;</button>
+  <button class="navbtn" id="next">&#8250;</button>
+  <div id="counter">1 / 6</div>
+  <div id="dots"></div>
+  <div class="auto-bar"><div class="auto-bar-fill" id="abf"></div></div>
+</div>
+
+<script>
+const TOTAL=6, DURATION=5000;
+let cur=0, timer;
+const slides=Array.from({length:TOTAL},(_,i)=>document.getElementById('s'+i));
+const dotsEl=document.getElementById('dots');
+const counter=document.getElementById('counter');
+const abf=document.getElementById('abf');
+
+for(let i=0;i<TOTAL;i++){
+  const d=document.createElement('div');
+  d.className='dot'+(i===0?' on':'');
+  d.onclick=()=>goTo(i);
+  dotsEl.appendChild(d);
+}
+
+function updateDots(){document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===cur));}
+
+function goTo(n){
+  if(n===cur)return;
+  slides[cur].classList.add('exit');
+  slides[cur].classList.remove('active');
+  cur=n;
+  slides[cur].classList.add('active');
+  setTimeout(()=>document.querySelectorAll('.slide.exit').forEach(s=>s.classList.remove('exit')),700);
+  updateDots();
+  counter.textContent=(cur+1)+' / '+TOTAL;
+  resetBar();
+}
+
+function next(){goTo((cur+1)%TOTAL);}
+function prev(){goTo((cur-1+TOTAL)%TOTAL);}
+document.getElementById('next').onclick=next;
+document.getElementById('prev').onclick=prev;
+
+function resetBar(){
+  clearTimeout(timer);
+  abf.style.transition='none';abf.style.width='0%';
+  setTimeout(()=>{abf.style.transition='width '+DURATION+'ms linear';abf.style.width='100%';},30);
+  timer=setTimeout(next,DURATION);
+}
+resetBar();
+
+// Starfield canvas
+const canvas=document.getElementById('stars');
+const ctx=canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+resize();
+window.addEventListener('resize',resize);
+
+const particles=Array.from({length:65},()=>({
+  x:Math.random()*3000,y:Math.random()*2000,
+  r:Math.random()*1.5+.3,
+  opacity:Math.random()*.4+.08,
+  speed:Math.random()*.2+.05,
+  dx:(Math.random()-.5)*.12
+}));
+
+function drawStar(cx,cy,r,pts,color,alpha){
+  ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=.7;
+  ctx.beginPath();
+  for(let i=0;i<pts*2;i++){
+    const a=(i*Math.PI/pts)-(Math.PI/2);
+    const rad=i%2===0?r:r*.45;
+    i===0?ctx.moveTo(cx+rad*Math.cos(a),cy+rad*Math.sin(a)):ctx.lineTo(cx+rad*Math.cos(a),cy+rad*Math.sin(a));
+  }
+  ctx.closePath();ctx.stroke();ctx.restore();
+}
+
+let frame=0;
+(function animate(){
+  ctx.clearRect(0,0,W,H);
+  frame++;
+  const t=frame*.005;
+  particles.forEach(p=>{
+    p.y-=p.speed;p.x+=p.dx;
+    if(p.y<-10){p.y=H+10;p.x=Math.random()*W;}
+    if(p.x<-10||p.x>W+10)p.x=Math.random()*W;
+    ctx.beginPath();
+    ctx.arc(p.x%W,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,220,200,${p.opacity})`;
+    ctx.fill();
+  });
+  [[.13*W,.18*H,18,8,.09],[.84*W,.25*H,14,6,.07],[.5*W,.9*H,16,8,.06],[.22*W,.78*H,12,6,.05],[.76*W,.68*H,14,8,.06],[.6*W,.12*H,10,6,.06]].forEach(([x,y,r,pts,a],i)=>{
+    drawStar(x,y,r+Math.sin(t+i)*2,pts,'rgba(255,220,200,1)',a+Math.sin(t+i)*.03);
+  });
+  requestAnimationFrame(animate);
+})();
+
+// 3D tilt
+document.addEventListener('mousemove',e=>{
+  const card=slides[cur]?.querySelector('.card');
+  if(!card)return;
+  const rc=card.getBoundingClientRect();
+  const dx=(e.clientX-(rc.left+rc.width/2))/rc.width*14;
+  const dy=(e.clientY-(rc.top+rc.height/2))/rc.height*14;
+  card.style.transform=`perspective(900px) rotateY(${dx}deg) rotateX(${-dy}deg) scale(1.012)`;
+});
+document.addEventListener('mouseleave',()=>{
+  document.querySelectorAll('.card').forEach(c=>c.style.transform='');
+});
+
+// swipe
+let tx=0;
+document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{
+  const d=tx-e.changedTouches[0].clientX;
+  if(Math.abs(d)>40)d>0?next():prev();
+},{passive:true});
+</script>
+</body>
+</html>
